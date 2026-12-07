@@ -1,0 +1,11 @@
+{
+  "name": "rawcookie",
+  "version": "0.1.2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check popup.js && node --check cookie-utils.js",
+    "test": "node --test",
+    "test:browser": "node scripts/check-browser.mjs"
+  }
+}

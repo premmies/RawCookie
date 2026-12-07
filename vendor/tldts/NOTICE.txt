@@ -1,0 +1,8 @@
+tldts 7.6.6 — MIT license (see LICENSE).
+Source: https://github.com/remusao/tldts
+Package: https://registry.npmjs.org/tldts/-/tldts-7.6.6.tgz
+Package integrity: sha512-adv1gIMp9hXM1LDU2qSVPNvU40sORbc3GFqxN8cyc/dIqEIyOyCrdUu/rTRtnajqbIJtOHcq7To5roZvMymKxw==
+
+The ESM bundle and source map are copied unchanged from the package's dist directory.
+Used locally to identify registrable domains using the Public Suffix List.
+No CDN or runtime network requests are used.

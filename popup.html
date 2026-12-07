@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>RawCookie</title>
+    <link rel="stylesheet" href="popup.css">
+    <script type="module" src="popup.js"></script>
+  </head>
+  <body>
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">rc<span>.</span></div>
+      <div><h1>RawCookie</h1><p>Follow the crumbs.</p></div>
+      <span class="version">v0.1.2</span>
+    </header>
+
+    <main>
+      <section class="target" aria-labelledby="site-name">
+        <div class="eyebrow"><span class="dot" aria-hidden="true"></span> CURRENT WEBSITE</div>
+        <h2 id="site-name">Finding your page…</h2>
+        <p id="scope">A snapshot of cookies matching the current page URL.</p>
+        <button id="inspect" class="primary" type="button" disabled>Inspect cookies <span aria-hidden="true">↗</span></button>
+      </section>
+
+      <p id="status" role="status" aria-live="polite">Getting ready…</p>
+
+      <section id="results" hidden aria-label="Cookie results">
+        <div class="stats">
+          <div><strong id="total-count">0</strong><span>Cookies</span></div>
+          <div><strong id="secure-count">0</strong><span>Secure</span></div>
+          <div><strong id="http-only-count">0</strong><span>HttpOnly</span></div>
+        </div>
+        <div class="list-heading"><h2>Cookie inventory</h2><span id="result-count"></span></div>
+        <label class="search-label" for="search">Filter cookies</label>
+        <input id="search" type="search" placeholder="Search name, domain, or path…" autocomplete="off" spellcheck="false">
+        <ul id="cookie-list" aria-label="Cookies"></ul>
+        <p id="empty" class="empty" hidden></p>
+        <p class="scope-note">Unpartitioned cookies matching this URL. Flags describe cookie settings; they are not a security verdict.</p>
+      </section>
+    </main>
+
+    <footer><span class="dot" aria-hidden="true"></span> Local inspection <span class="separator">/</span> Values never displayed or saved</footer>
+  </body>
+</html>
