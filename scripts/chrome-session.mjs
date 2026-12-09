@@ -4,7 +4,7 @@ import { resolve, relative, isAbsolute } from 'node:path';
 import { StringDecoder } from 'node:string_decoder';
 
 // Uses a disposable profile; never connects to the user's running browser.
-export async function launchChrome() {
+export async function launchChrome(extraArgs = []) {
   const artifacts = resolve('.artifacts');
   await mkdir(artifacts, { recursive: true });
   const profile = await mkdtemp(resolve(artifacts, 'chrome-profile-'));
@@ -13,7 +13,7 @@ export async function launchChrome() {
     '--headless=new', '--disable-gpu', '--no-sandbox', '--remote-debugging-pipe',
     '--enable-unsafe-extension-debugging', `--user-data-dir=${profile}`,
     '--no-first-run', '--no-default-browser-check', '--disable-background-networking',
-    '--disable-component-update', '--disable-sync', 'about:blank',
+    '--disable-component-update', '--disable-sync', ...extraArgs, 'about:blank',
   ], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'] });
   let nextId = 1;
   let buffer = '';

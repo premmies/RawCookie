@@ -11,7 +11,7 @@
     <header class="brand">
       <div class="brand-mark" aria-hidden="true">rc<span>.</span></div>
       <div><h1>RawCookie</h1><p>Follow the crumbs.</p></div>
-      <span class="version">v0.1.2</span>
+      <span class="version">v0.2.0</span>
     </header>
 
     <main>
@@ -23,6 +23,13 @@
       </section>
 
       <p id="status" role="status" aria-live="polite">Getting ready…</p>
+      <section class="live-controls" aria-label="Live mapping">
+        <div class="live-buttons">
+          <button id="start-live" type="button" disabled>Start live map</button>
+          <button id="open-map" type="button" hidden>Open map ↗</button>
+        </div>
+        <p id="live-status" role="status">Review session changes and CSRF signals as you use this site.</p>
+      </section>
 
       <section id="results" hidden aria-label="Cookie results">
         <div class="stats">
@@ -31,14 +38,17 @@
           <div><strong id="http-only-count">0</strong><span>HttpOnly</span></div>
         </div>
         <div class="list-heading"><h2>Cookie inventory</h2><span id="result-count"></span></div>
+        <div id="filters" class="filters" role="group" aria-label="Cookie views"></div>
+        <p id="filter-note" class="filter-note"></p>
+        <p id="star-status" role="status" aria-live="polite"></p>
         <label class="search-label" for="search">Filter cookies</label>
         <input id="search" type="search" placeholder="Search name, domain, or path…" autocomplete="off" spellcheck="false">
         <ul id="cookie-list" aria-label="Cookies"></ul>
         <p id="empty" class="empty" hidden></p>
-        <p class="scope-note">Unpartitioned cookies matching this URL. Flags describe cookie settings; they are not a security verdict.</p>
+        <p class="scope-note">Unpartitioned cookies matching this URL. Labels and flags do not confirm a cookie’s purpose or security.</p>
       </section>
     </main>
 
-    <footer><span class="dot" aria-hidden="true"></span> Local inspection <span class="separator">/</span> Values never displayed or saved</footer>
+    <footer><span class="dot" aria-hidden="true"></span> Local inspection <span class="separator">/</span> Raw values never displayed or saved</footer>
   </body>
 </html>

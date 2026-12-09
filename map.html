@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live map · RawCookie</title>
+  <link rel="stylesheet" href="map.css">
+  <script type="module" src="map.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="map.html" aria-label="RawCookie live map"><span class="mark">rc<span>.</span></span><span>RawCookie<small>FOLLOW THE CRUMBS</small></span></a>
+    <span class="pill" id="state">No capture</span>
+    <div class="controls">
+      <button id="return" type="button" disabled>Return to site ↗</button>
+      <button id="stop" type="button" disabled>Stop capture</button>
+      <button id="clear" type="button" disabled>Clear map</button>
+    </div>
+  </header>
+  <main>
+    <section class="intro">
+      <div><p class="eyebrow">SESSION &amp; CSRF REVIEW</p><h1 id="site">Follow your next action.</h1><p id="status" role="status">Open RawCookie on a website and choose Start live map.</p></div>
+      <div class="metrics" hidden><div><strong id="request-count">0</strong><span>mapped requests</span></div><div><strong id="domain-count">0</strong><span>domains</span></div><div><strong id="cookie-count">0</strong><span>cookie versions</span></div></div>
+    </section>
+    <p id="error" role="alert" hidden></p>
+    <nav class="view-switch" aria-label="Capture views">
+      <button id="show-findings" type="button" aria-pressed="true">Findings <span id="finding-count">0</span></button>
+      <button id="show-map" type="button" aria-pressed="false">Full map</button>
+      <span>Passive observations · Findings need verification</span>
+    </nav>
+    <section id="review-panel" aria-label="Session and CSRF review">
+      <div class="review-controls">
+        <label for="review-cookie">Session cookie <select id="review-cookie"><option value="">Auto: session / auth candidates</option></select></label>
+        <div class="checkpoint-buttons"><button id="mark-login" type="button" disabled>Mark logged in</button><button id="mark-logout" type="button" disabled>Mark logged out</button></div>
+      </div>
+      <p id="checkpoint-status" role="status">After completing login or logout, mark it here for a direct cookie comparison.</p>
+      <div class="review-toolbar">
+        <div id="review-filters" role="group" aria-label="Finding categories"><button type="button" data-category="all" aria-pressed="true">All 0</button><button type="button" data-category="session" aria-pressed="false">Session 0</button><button type="button" data-category="csrf" aria-pressed="false">CSRF 0</button></div>
+        <label><input id="show-uncertain" type="checkbox"> Show uncertain checks</label>
+      </div>
+      <ul id="findings-list" aria-label="Review items"></ul>
+      <p id="review-empty" class="review-empty">Use the tracked site to collect observations.</p>
+      <p id="review-coverage"></p>
+      <p class="review-note">A retained cookie can already be invalid on the server. CSRF protection can use headers, form tokens, SameSite, or server-side origin checks. This view highlights evidence to review; it does not test exploitation.</p>
+    </section>
+    <div id="map-workspace" class="workspace" hidden>
+      <section class="map-panel" aria-label="Action and cookie connections">
+        <div id="evidence-filter" hidden><span>Showing requests and cookies for the selected finding.</span><button id="clear-evidence" type="button">Show full map</button></div>
+        <div class="toolbar"><label for="domain">Domain <select id="domain"><option value="">All domains</option></select></label><span class="pill subtle">Auth · CSRF · Starred</span><button id="reset-selection" type="button" hidden>Show all connections</button></div>
+        <div class="column-titles"><span>01 <b>Your actions</b></span><span>02 <b>Requests</b></span><span>03 <b>Important cookies</b></span></div>
+        <div class="graph-scroll">
+          <div id="graph">
+            <svg id="connections" aria-hidden="true"></svg>
+            <div id="actions" class="column" aria-label="Actions"></div>
+            <div id="endpoints" class="column" aria-label="Endpoints"></div>
+            <div id="cookies" class="column" aria-label="Important cookies"></div>
+          </div>
+          <div id="empty"><span class="empty-mark" aria-hidden="true">↗</span><h2>Your next click starts the story.</h2><p>Return to the tracked site and use it normally. Connections appear when a request sends or sets an important cookie.</p></div>
+        </div>
+        <div class="legend"><span><i class="estimate"></i> Action: timing estimate</span><span><i class="sent"></i> Cookie sent</span><span><i class="set"></i> Set-Cookie received</span></div>
+        <p class="limit" id="limit">Showing the most recent 60 matching requests.</p>
+      </section>
+      <aside aria-label="Selected connection details">
+        <p class="eyebrow">INSPECT A CONNECTION</p><h2 id="detail-title">Small signals. Clear connections.</h2>
+        <p id="detail-summary">Select an action, request, or cookie to highlight its connections and inspect the observations.</p>
+        <div id="detail-content"></div>
+        <div class="explanation"><h3>How to read this map</h3><p>Each cookie value gets a separate version. A changed value can be a login change or token refresh; it does not confirm a new login session. Raw values stay hidden and unsaved.</p><p>Action links use the nearest click, form submission, or navigation within 1.5 seconds. They are estimates, not proof of cause.</p><p>“Sent” does not prove the server needs that cookie. “Set-Cookie” does not prove Chrome accepted it.</p><p>Important = session/auth candidates, CSRF candidates, and your stars. Labels are name-based hints.</p></div>
+      </aside>
+    </div>
+    <footer><span>Tracked tabs and login windows · This site and its subdomains · No raw cookie values saved</span><span>Local, temporary review · v0.2.0</span></footer>
+  </main>
+</body>
+</html>

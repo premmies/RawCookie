@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
-import { cp, copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
 import { pageContext } from '../cookie-utils.js';
 import { launchChrome } from './chrome-session.mjs';
+import { extensionFixture } from './extension-fixture.mjs';
 
 const url = 'https://www.rawcookie.test/account';
 const secret = 'TEST-ONLY-COOKIE-VALUE';
@@ -11,17 +10,9 @@ const { command, evaluate, waitFor } = browser;
 const fixtureErrors = [];
 
 async function loadFixture(name, origins) {
-  const directory = resolve('.artifacts', name);
-  await mkdir(directory, { recursive: true });
-  for (const file of ['popup.html', 'popup.js', 'popup.css', 'cookie-utils.js']) {
-    await copyFile(resolve(file), resolve(directory, file));
-  }
-  await cp(resolve('vendor'), resolve(directory, 'vendor'), { recursive: true });
-  const manifest = JSON.parse(await readFile('manifest.json', 'utf8'));
   // Pre-grant only fixture hosts to avoid a native permission dialog in headless
   // Chrome. The production popup, Chrome cookie API, and store remain real.
-  if (origins) manifest.host_permissions = origins;
-  await writeFile(resolve(directory, 'manifest.json'), JSON.stringify(manifest));
+  const directory = await extensionFixture(name, origins);
   return command('Extensions.loadUnpacked', { path: directory });
 }
 
@@ -90,7 +81,82 @@ try {
   await evaluate(popup.sessionId, `document.querySelector('#search').value = 'parent_secure'; document.querySelector('#search').dispatchEvent(new Event('input'))`);
   assert.equal(await evaluate(popup.sessionId, `document.querySelectorAll('.cookie').length`), 1);
   console.log('PASS: filtering works on real browser results');
+
+  // Add category fixtures after the original cookie-query regression checks.
+  await command('Storage.setCookies', { cookies: [
+    { name: 'session_id', value: secret, domain: '.rawcookie.test', path: '/', secure: true, httpOnly: true },
+    { name: 'csrf_token', value: secret, domain: '.rawcookie.test', path: '/', secure: true },
+    { name: '_ga', value: secret, domain: '.rawcookie.test', path: '/', secure: true },
+  ] });
+  await evaluate(popup.sessionId, `document.querySelector('#search').value = ''; document.querySelector('#inspect').click()`, { userGesture: true });
+  await waitFor(popup.sessionId, `!document.querySelector('#inspect').disabled && document.querySelector('#total-count').textContent === '5'`);
+  await evaluate(popup.sessionId, `document.querySelector('[data-view="important"]').click()`);
+  assert.deepEqual(await evaluate(popup.sessionId, `Array.from(document.querySelectorAll('.cookie-name'), e => e.textContent)`), ['csrf_token', 'session_id']);
+  await evaluate(popup.sessionId, `document.querySelector('#search').value = 'csrf'; document.querySelector('#search').dispatchEvent(new Event('input'))`);
+  assert.deepEqual(await evaluate(popup.sessionId, `Array.from(document.querySelectorAll('.cookie-name'), e => e.textContent)`), ['csrf_token']);
+  await evaluate(popup.sessionId, `document.querySelector('#search').value = ''; document.querySelector('[data-view="auth"]').click()`);
+  assert.deepEqual(await evaluate(popup.sessionId, `Array.from(document.querySelectorAll('.cookie-name'), e => e.textContent)`), ['session_id']);
+  await evaluate(popup.sessionId, `document.querySelector('[data-view="csrf"]').click()`);
+  assert.deepEqual(await evaluate(popup.sessionId, `Array.from(document.querySelectorAll('.cookie-name'), e => e.textContent)`), ['csrf_token']);
+  await evaluate(popup.sessionId, `document.querySelector('[data-view="analytics"]').click()`);
+  assert.deepEqual(await evaluate(popup.sessionId, `Array.from(document.querySelectorAll('.cookie-name'), e => e.textContent)`), ['_ga']);
+  await evaluate(popup.sessionId, `document.querySelector('[data-view="all"]').click()`);
+  assert.equal(await evaluate(popup.sessionId, `document.querySelectorAll('.cookie').length`), 5);
+  assert.equal(await evaluate(popup.sessionId, `Array.from(document.querySelectorAll('.cookie')).find(row => row.querySelector('.cookie-name').textContent === 'parent_secure').querySelector('.classification-reason').textContent.includes('No name-based rule')`), true);
+  console.log('PASS: all categories, Important, classification reasons, and combined search');
+
+  await evaluate(popup.sessionId, `Array.from(document.querySelectorAll('.cookie')).find(row => row.querySelector('.cookie-name').textContent === 'parent_secure').querySelector('.star-button').click()`);
+  await waitFor(popup.sessionId, `document.querySelectorAll('.star-button[aria-pressed="true"]:enabled').length === 1`);
+  await evaluate(popup.sessionId, `document.querySelector('[data-view="important"]').click()`);
+  assert.deepEqual(await evaluate(popup.sessionId, `Array.from(document.querySelectorAll('.cookie-name'), e => e.textContent)`), ['csrf_token', 'parent_secure', 'session_id']);
+  await evaluate(popup.sessionId, `document.querySelector('[data-view="starred"]').click()`);
+  assert.deepEqual(await evaluate(popup.sessionId, `Array.from(document.querySelectorAll('.cookie-name'), e => e.textContent)`), ['parent_secure']);
+  const savedStars = await evaluate(popup.sessionId, `chrome.storage.local.get(null)`);
+  assert.equal(Object.keys(savedStars).length, 1);
+  assert.deepEqual(Object.values(savedStars), [true]);
+  assert.equal(JSON.stringify(savedStars).includes(secret), false);
+  assert.equal(JSON.stringify(savedStars).includes('expirationDate'), false);
+  assert.equal(await evaluate(popup.sessionId, `document.documentElement.scrollWidth <= innerWidth`), true);
+  console.log('PASS: starring adds unclassified cookies to Important and saves only a bookmark identity');
+
   await command('Target.closeTarget', { targetId: popup.targetId });
+  await command('Storage.setCookies', { cookies: [
+    { name: 'parent_secure', value: 'ROTATED-TEST-SECRET', domain: '.rawcookie.test', path: '/', secure: true, httpOnly: true },
+  ] });
+  const reopened = await openPopup(fixed.id);
+  await evaluate(reopened.sessionId, `document.querySelector('#inspect').click()`, { userGesture: true });
+  await waitFor(reopened.sessionId, `!document.querySelector('#inspect').disabled && !document.querySelector('#results').hidden`);
+  await evaluate(reopened.sessionId, `document.querySelector('[data-view="starred"]').click()`);
+  assert.deepEqual(await evaluate(reopened.sessionId, `Array.from(document.querySelectorAll('.cookie-name'), e => e.textContent)`), ['parent_secure']);
+  await evaluate(reopened.sessionId, `document.querySelector('.star-button').focus(); document.querySelector('.star-button').click()`);
+  await waitFor(reopened.sessionId, `document.querySelectorAll('.cookie').length === 0`);
+  assert.deepEqual(await evaluate(reopened.sessionId, `chrome.storage.local.get(null)`), {});
+  assert.match(await evaluate(reopened.sessionId, `document.querySelector('#empty').textContent`), /No starred cookies/);
+  assert.equal(await evaluate(reopened.sessionId, `document.activeElement.dataset.view`), 'starred');
+  console.log('PASS: stars survive popup reopening and value rotation; unstar removes the saved identity');
+  await evaluate(reopened.sessionId, `
+    document.querySelector('[data-view="all"]').click();
+    globalThis.realStorageSet = chrome.storage.local.set;
+    chrome.storage.local.set = async () => { throw Error('Test storage unavailable'); };
+    document.querySelector('.star-button').click();
+  `);
+  await waitFor(reopened.sessionId, `document.querySelector('#star-status').textContent.includes('Could not save')`);
+  assert.deepEqual(await evaluate(reopened.sessionId, `chrome.storage.local.get(null)`), {});
+  assert.equal(await evaluate(reopened.sessionId, `document.querySelectorAll('.star-button[aria-pressed="true"]').length`), 0);
+  await evaluate(reopened.sessionId, `
+    chrome.storage.local.set = globalThis.realStorageSet;
+    globalThis.realStorageGet = chrome.storage.local.get;
+    chrome.storage.local.get = async () => { throw Error('Test storage unavailable'); };
+    document.querySelector('#inspect').click();
+  `, { userGesture: true });
+  await waitFor(reopened.sessionId, `!document.querySelector('#inspect').disabled`);
+  assert.equal(await evaluate(reopened.sessionId, `document.querySelectorAll('.cookie').length`), 5);
+  assert.equal(await evaluate(reopened.sessionId, `document.querySelectorAll('.star-button:disabled').length`), 5);
+  assert.match(await evaluate(reopened.sessionId, `document.querySelector('#star-status').textContent`), /Saved stars are unavailable/);
+  await evaluate(reopened.sessionId, `chrome.storage.local.get = globalThis.realStorageGet; document.querySelector('#inspect').click()`, { userGesture: true });
+  await waitFor(reopened.sessionId, `!document.querySelector('#inspect').disabled && document.querySelectorAll('.star-button:enabled').length === 5`);
+  console.log('PASS: storage failures do not claim a saved star or block inspection, and retry recovers');
+  await command('Target.closeTarget', { targetId: reopened.targetId });
   await command('Extensions.uninstall', { id: fixed.id });
 
   // Exercise optional permissions with the shipped manifest, without pre-grants.

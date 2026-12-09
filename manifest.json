@@ -1,10 +1,11 @@
 {
   "manifest_version": 3,
   "name": "RawCookie",
-  "description": "Inspect cookie metadata for the page you are browsing. Follow the crumbs.",
-  "version": "0.1.2",
+  "description": "Inspect cookies and map important cookie use across a site's actions and requests. Follow the crumbs.",
+  "version": "0.2.0",
   "minimum_chrome_version": "120",
-  "permissions": ["activeTab", "cookies"],
+  "permissions": ["activeTab", "cookies", "storage", "webRequest", "webNavigation", "scripting"],
+  "background": { "service_worker": "background.js", "type": "module" },
   "optional_host_permissions": ["http://*/*", "https://*/*"],
   "action": {
     "default_title": "RawCookie — Inspect cookies",

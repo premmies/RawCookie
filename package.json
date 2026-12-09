@@ -1,11 +1,13 @@
 {
   "name": "rawcookie",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node --check popup.js && node --check cookie-utils.js",
+    "check": "node --check popup.js && node --check cookie-utils.js && node --check cookie-classifier.js && node --check live-core.js && node --check cookie-versions.js && node --check review-signals.js && node --check review-ui.js && node --check background.js && node --check action-observer.js && node --check map.js && node --check map-model.js",
     "test": "node --test",
-    "test:browser": "node scripts/check-browser.mjs"
+    "test:browser": "node scripts/check-browser.mjs",
+    "test:live": "node scripts/check-live.mjs",
+    "test:map": "node scripts/check-map.mjs"
   }
 }

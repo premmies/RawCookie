@@ -58,3 +58,30 @@ dd { margin: 0; overflow-wrap: anywhere; }
 .scope-note { font-size: 11px; line-height: 1.6; color: #a2ab9e; margin-top: 14px; }
 footer { border-top: 1px solid #30362e; display: flex; gap: 7px; align-items: center; padding: 14px 22px; color: #a2ab9e; font-size: 10px; flex-shrink: 0; }
 .separator { color: #66735d; }
+.live-controls { padding-top: 12px; }
+.live-buttons { display: flex; gap: 8px; }
+.live-buttons button { border: 1px solid #61764a; border-radius: 6px; padding: 8px 11px; background: #283321; color: #d0ef8e; }
+#live-status { margin-top: 7px; font-size: 11px; color: #aeb9a6; line-height: 1.5; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.filter-button { border: 1px solid #3a4434; border-radius: 6px; padding: 6px 8px; background: #1b2118; color: #b8c5ac; font-size: 11px; }
+.filter-button:hover { border-color: #8a9f73; }
+.filter-button[aria-pressed="true"] { color: #e4f9bf; background: #344328; border-color: #a2c775; }
+.filter-note { font-size: 11px; line-height: 1.5; color: #a2ab9e; margin: 9px 0; }
+#star-status { font-size: 11px; line-height: 1.5; color: #ffc3a5; }
+#star-status:not(:empty) { margin-bottom: 9px; }
+.cookie-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.cookie-name { min-width: 0; }
+.star-button { flex-shrink: 0; border: 1px solid #45503a; border-radius: 5px; background: transparent; color: #b9c4b0; font-size: 19px; line-height: 1; padding: 4px 6px; }
+.star-button[aria-pressed="true"] { color: #def19e; background: #303c24; border-color: #9fbf70; }
+.badge.category-auth, .badge.category-csrf { border-color: #728d50; color: #deefc6; }
+.badge.category-analytics { border-color: #47515f; color: #c6d2e4; background: #242b35; }
+.badge.category-unknown { color: #aeb9a6; background: #20241f; border-color: #323a2e; }
+.classification-reason { margin-top: 9px; line-height: 1.6; }
+.has-results .target { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; padding: 12px; }
+.has-results .target .eyebrow { grid-column: 1; font-size: 9px; letter-spacing: 1px; }
+.has-results .target h2 { grid-column: 1; font-size: 16px; margin: 4px 0; }
+.has-results .target #scope { display: none; }
+.has-results .target .primary { grid-column: 2; grid-row: 1 / 3; align-self: center; width: auto; margin: 0; padding: 9px; font-size: 11px; }
+.has-results .stats { padding: 10px 0; margin-top: 12px; }
+.has-results .stats strong { font-size: 20px; }
+.has-results .list-heading { margin-top: 16px; }
